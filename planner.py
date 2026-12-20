@@ -35,7 +35,7 @@ _CHECKPOINT = _MODEL_DIR / "00500.pt"
 _RADIUS: float = 0.3        # config.robot.radius
 _V_PREF: float = 1.0        # config.robot.v_pref
 _VISIBLE_DIS: float = 10.0  # config.robot.visible_dis
-# Absent / out-of-FOV humans: crowd_sim initializes last_human_states at (15, 15).
+# Absent / out-of-FOV humans: crowd_sim initializes last_human_states at (15, 15), here relative to the robot.
 _ABSENT_XY: float = 15.0
 
 
@@ -111,7 +111,7 @@ def step(features: dict) -> list[float]:
     # robot-centered (STAR is origin-trained, not translation-invariant).
     robot_node = np.array([0.0, 0.0, _RADIUS, gx - px, gy - py, _V_PREF, theta], dtype=np.float32)
 
-    # last_human_states: nearest human_num humans, absent ones fixed at (15, 15).
+    # last_human_states: nearest human_num humans, absent ones at (15, 15) from the robot.
     peds = features.get("pedestrians")
     rel = []
     if peds is not None:
@@ -122,7 +122,7 @@ def step(features: dict) -> list[float]:
     rel.sort(key=lambda r: r[0])
 
     last_human_xy = np.empty((n, 2), dtype=np.float32)
-    last_human_xy[:] = (_ABSENT_XY, _ABSENT_XY)
+    last_human_xy[:] = (px + _ABSENT_XY, py + _ABSENT_XY)
     for i in range(min(n, len(rel))):
         last_human_xy[i] = (rel[i][1], rel[i][2])
 
