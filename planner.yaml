@@ -1,5 +1,6 @@
 action_type: omnidirectional
 sensor_needs: []
+rate_hz: 4
 controls_orientation: false
 
 depends:
@@ -43,4 +44,4 @@ observations:
     subgoal_from_plan:
       type: SubgoalGenerator
       params:
-        lookahead: 2.0
+        lookahead: 100.0
